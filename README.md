@@ -1,43 +1,107 @@
-# Demo
+<div align="center">
 
-[![Part 1](https://img.youtube.com/vi/51g3W9bLeeg/0.jpg)](https://youtu.be/51g3W9bLeeg)
+<img src="frontend/images/logo.png" alt="Site logo" height="112">
 
-# README - How to run both services - Backend & Frontend
+# Find Quads
 
-Folders:
+`GA` **`GGGG`** `AGATT` **`GGGG`** `TTCGG`
+
+**Give it DNA sequences. It finds every run of four Gs.**
+
+![Python 3](https://img.shields.io/badge/Python-3-009688?style=flat&labelColor=3b1f5b&logo=python&logoColor=white)
+![FastAPI backend](https://img.shields.io/badge/FastAPI-backend-7952b3?style=flat&labelColor=3b1f5b&logo=fastapi&logoColor=white)
+![jQuery 3.6](https://img.shields.io/badge/jQuery-3.6-0769ad?style=flat&labelColor=3b1f5b&logo=jquery&logoColor=white)
+![Bootstrap 5.1](https://img.shields.io/badge/Bootstrap-5.1-ff6384?style=flat&labelColor=3b1f5b&logo=bootstrap&logoColor=white)
+![Chart.js 3.6](https://img.shields.io/badge/Chart.js-3.6-009688?style=flat&labelColor=3b1f5b&logo=chartdotjs&logoColor=white)
+
+</div>
+
+G-quadruplexes are four-stranded shapes that DNA can fold into where it is rich in guanine, the **G** in A, C, G and T. This demo looks for a simple sign of them: `GGGG`.
+
+## One sequence, step by step
+
+```text
+position   0         1
+           01234567890123456789
+sequence   GAGGGGAGATTGGGGTTCGG
+             ^^^^     ^^^^
+found        2–5      11–14          count: 2
 ```
-backend/     # Backend server uses FastAPI
-frontend/    # Frontend server uses live-server
+
+- Positions start at 0.
+- Runs don't overlap. Eight Gs in a row count as two.
+- Sequences without `GGGG` are left out of the results.
+
+## See it working
+
+[![Watch the demo on YouTube](https://img.youtube.com/vi/51g3W9bLeeg/0.jpg)](https://youtu.be/51g3W9bLeeg)
+
+The page loads 27 sample sequences that you can edit. It sends them to the API, then shows the positions in a table and the counts in a chart. It has light and dark themes.
+
+## Run it
+
+You need Python 3 and [Node.js](https://nodejs.org), and two terminals.
+
+**Terminal 1: the API**
+
+```sh
+git clone https://github.com/mohamedshez/find-quads.git
+cd find-quads/backend
+pip install fastapi "uvicorn[standard]"
+uvicorn main:app --reload
 ```
 
-### Initial set up & Environment
-OS - Ubuntu 20.04 LTS
-Editor - Visual Studio Code
+**Terminal 2: the page**
 
-View & read both readme files in their appropriate folders.
-Install all the dependencies required for each component.
-To run both services, you must serve the following in order:
+```sh
+cd find-quads/frontend
+npx live-server
+```
 
-1. In the root folder of `/backend/`.
-Run:
-> uvicorn main:app --reload
+| Open | To see |
+| --- | --- |
+| <http://localhost:8080> | The page |
+| <http://localhost:8000/docs> | The API, with a form to try it |
 
-To view the Backend Swagger API UI, open your browser:
-Note: Port [:8000]
-> "http://localhost:8000/docs"
+## Ask the API yourself
 
+| Request | Returns |
+| --- | --- |
+| `GET /` | A welcome message and the API's links |
+| `GET /quadruplex` | The 27 sample sequences |
+| `POST /quadruplex` | The runs found in the sequences you send |
 
-2. In the root folder of `/frontend/`.
-Run:
-> npx live-server
+```sh
+curl -X POST http://localhost:8000/quadruplex \
+  -H "Content-Type: application/json" \
+  -d '{"sequences": [{"name": "seq10", "sequence": "GAGGGGAGATTGGGGTTCGG"}]}'
+```
 
-To view the Frontend UI, open your browser:
-Note: Port [:8080]
-> "http://localhost:8080/"
+```json
+{
+  "sequences": [
+    {
+      "name": "seq10",
+      "count": 2,
+      "quadruplexes": [{"start": 2, "end": 5}, {"start": 11, "end": 14}]
+    }
+  ]
+}
+```
 
+## Tests
 
-3. [Optional] - To run python backend API tests
-Run:
-> pytest -v
+From the `backend` folder:
 
-#### Author - [Mohamed Shez](https://github.com/shez1461)
+```sh
+pip install pytest httpx
+pytest -v
+```
+
+They cover the welcome message and all 27 samples, but not every edge case.
+
+## Planned
+
+- **A reworked interface.** The current one looks dated and needs a proper redesign.
+
+More detail: [backend notes](backend/README.md) · [frontend notes](frontend/README.md)
